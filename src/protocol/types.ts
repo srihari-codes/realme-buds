@@ -1,4 +1,4 @@
-import { COMMAND_NAMES, BATTERY_NAMES, SIDE_NAMES, GESTURE_TYPES } from './constants';
+import { COMMAND_NAMES } from './constants';
 
 export class ProtocolError extends Error {
   constructor(message: string) {
@@ -38,7 +38,57 @@ export interface GestureRow {
   actionName?: string;
 }
 
+export interface CustomEqPreset {
+  id: number;
+  name: string;
+  selected: boolean;
+  minGain: number;
+  maxGain: number;
+  freqs: number[];
+  gains: number[];
+}
+
+export interface MultipointDevice {
+  mac: string;
+  wireMac: Uint8Array;
+  state: number; // 2 connected, 1 standby, 0 disconnected
+  flags: number; // bit 0 = this host
+  name: string;
+  isThisDevice: boolean;
+  isConnected: boolean;
+  isStandby: boolean;
+}
+
+export interface LinkedHistoryEntry {
+  mac: string;
+  times: number;
+  name: string;
+}
+
+export interface UseTime {
+  leftMinutes: number;
+  rightMinutes: number;
+  caseMinutes: number;
+}
+
+export interface RssiLevels {
+  left: number | null;
+  right: number | null;
+}
+
 export type AncModeKey = 'off' | 'transparent' | 'anc';
+
+export function ancModeFromWire(raw: number): AncModeKey {
+  if (raw === 0x02) return 'transparent';
+  if (raw === 0x04 || raw === 0x08 || raw === 0x10 || raw === 0x20) return 'anc';
+  return 'off';
+}
+
+export type ConnectionState =
+  | 'disconnected'
+  | 'connecting'
+  | 'connected'
+  | 'reconnecting';
 
 export interface AncState {
   mode: number | null;

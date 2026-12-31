@@ -1,90 +1,93 @@
 import { useState, useEffect, useCallback } from 'react';
 import { budsConnection, BudsState } from '../bluetooth/connection';
+import { CustomEqPreset, MultipointDevice } from '../protocol/types';
 
 export function useBuds() {
   const [state, setState] = useState<BudsState>(() => budsConnection.getState());
-  const [isChangingAnc, setIsChangingAnc] = useState(false);
-  const [isRefreshing, setIsRefreshing] = useState(false);
 
   useEffect(() => {
-    const unsubscribe = budsConnection.subscribe((newState) => {
-      setState(newState);
-    });
-    return unsubscribe;
+    return budsConnection.subscribe(setState);
   }, []);
 
-  const connect = useCallback(async (mode: 'auto' | 'filtered' | 'unfiltered' = 'auto') => {
-    try {
-      await budsConnection.connect(mode);
-    } catch (err) {
-      console.error("Connect failed:", err);
-      throw err;
-    }
-  }, []);
-
-  const connectSimulation = useCallback(async () => {
-    try {
-      await budsConnection.connectSimulation();
-    } catch (err) {
-      console.error("Simulation connect failed:", err);
-      throw err;
-    }
+  const connect = useCallback(async (preferChooser: boolean = false) => {
+    return budsConnection.connect('auto', preferChooser);
   }, []);
 
   const disconnect = useCallback(async () => {
-    try {
-      await budsConnection.disconnect();
-    } catch (err) {
-      console.error("Disconnect failed:", err);
-    }
-  }, []);
-
-  const setAnc = useCallback(async (mode: 'off' | 'transparent' | 'anc' | number) => {
-    setIsChangingAnc(true);
-    try {
-      return await budsConnection.setAnc(mode);
-    } finally {
-      setIsChangingAnc(false);
-    }
+    return budsConnection.disconnect();
   }, []);
 
   const refreshAll = useCallback(async () => {
-    setIsRefreshing(true);
-    try {
-      await budsConnection.refreshAll();
-    } finally {
-      setIsRefreshing(false);
-    }
+    return budsConnection.refreshAll();
   }, []);
 
-  const refreshBattery = useCallback(async () => {
-    await budsConnection.refreshBattery();
+  const setAncMode = useCallback(async (modeByte: number) => {
+    return budsConnection.setAncMode(modeByte);
   }, []);
 
-  const refreshFirmware = useCallback(async () => {
-    await budsConnection.refreshFirmware();
+  const setAncCycleMask = useCallback(async (mask: number) => {
+    return budsConnection.setAncCycleMask(mask);
   }, []);
 
-  const refreshGestures = useCallback(async () => {
-    await budsConnection.refreshGestures();
+  const setBuiltInEq = useCallback(async (id: number) => {
+    return budsConnection.setBuiltInEq(id);
   }, []);
 
-  const refreshDeviceInfo = useCallback(async () => {
-    await budsConnection.refreshDeviceInfo();
+  const saveCustomEq = useCallback(async (preset: CustomEqPreset, createNew: boolean = false) => {
+    return budsConnection.saveCustomEq(preset, createNew);
+  }, []);
+
+  const deleteCustomEq = useCallback(async (preset: CustomEqPreset) => {
+    return budsConnection.deleteCustomEq(preset);
+  }, []);
+
+  const setDynamicBand = useCallback(async (band: number, level: number) => {
+    return budsConnection.setDynamicBand(band, level);
+  }, []);
+
+  const setVolumeEnhancer = useCallback(async (on: boolean) => {
+    return budsConnection.setVolumeEnhancer(on);
+  }, []);
+
+  const setFeatureSwitch = useCallback(async (id: number, on: boolean) => {
+    return budsConnection.setFeatureSwitch(id, on);
+  }, []);
+
+  const setGesture = useCallback(async (side: number, actionByte: number, fnCode: number) => {
+    return budsConnection.setGesture(side, actionByte, fnCode);
+  }, []);
+
+  const setMultipointDeviceConnected = useCallback(
+    async (device: MultipointDevice, connectDev: boolean) => {
+      return budsConnection.setMultipointDeviceConnected(device, connectDev);
+    },
+    []
+  );
+
+  const setFindBuds = useCallback(async (ring: boolean) => {
+    return budsConnection.setFindBuds(ring);
+  }, []);
+
+  const resetLocalUsage = useCallback(() => {
+    budsConnection.resetLocalUsage();
   }, []);
 
   return {
     ...state,
-    isChangingAnc,
-    isRefreshing,
     connect,
-    connectSimulation,
     disconnect,
-    setAnc,
     refreshAll,
-    refreshBattery,
-    refreshFirmware,
-    refreshGestures,
-    refreshDeviceInfo,
+    setAncMode,
+    setAncCycleMask,
+    setBuiltInEq,
+    saveCustomEq,
+    deleteCustomEq,
+    setDynamicBand,
+    setVolumeEnhancer,
+    setFeatureSwitch,
+    setGesture,
+    setMultipointDeviceConnected,
+    setFindBuds,
+    resetLocalUsage,
   };
 }

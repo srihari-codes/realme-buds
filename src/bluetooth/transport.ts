@@ -2,12 +2,6 @@ import { decodeStream } from '../protocol/decoder';
 import { DecodedFrame } from '../protocol/types';
 import { diagnostics } from './diagnostics';
 
-export interface TransportEvents {
-  onFrame(frame: DecodedFrame): void;
-  onError(error: Error): void;
-  onDisconnect(): void;
-}
-
 export class BluetoothSerialTransport {
   private port: SerialPort | null = null;
   private reader: ReadableStreamDefaultReader<Uint8Array> | null = null;
@@ -36,29 +30,19 @@ export class BluetoothSerialTransport {
     return this.port !== null && this.isReading;
   }
 
-  /**
-   * Open serial port connection at 115200 baud.
-   */
   public async open(baudRate: number = 115200): Promise<void> {
     if (!this.port) {
-      throw new Error("No serial port specified for transport");
+      throw new Error('No serial port selected');
     }
-
-    diagnostics.log('serial', 'info', `Opening serial port at baud rate ${baudRate}`);
-
+    diagnostics.log('serial', 'info', 'Opening Bluetooth serial port...');
     try {
-      await this.port.open({
-        baudRate,
-        bufferSize: 8192
-      });
-      diagnostics.log('serial', 'success', 'Serial port opened successfully');
+      await this.port.open({ baudRate, bufferSize: 8192 });
+      diagnostics.log('serial', 'success', 'Serial port opened');
     } catch (err) {
       diagnostics.log('serial', 'error', 'Failed to open serial port', err);
       throw err;
     }
-
-    // Start reading loop
-    this.startReadLoop();
+    void this.startReadLoop();
   }
 
   private async startReadLoop() {
@@ -72,15 +56,12 @@ export class BluetoothSerialTransport {
 
     try {
       this.reader = this.port.readable.getReader();
-      diagnostics.log('serial', 'info', 'Serial read loop started');
-
       while (this.isReading) {
         const { value, done } = await this.reader.read();
         if (done) {
-          diagnostics.log('serial', 'warn', 'Serial readable stream reached EOF / done');
+          diagnostics.log('serial', 'warn', 'Serial stream closed');
           break;
         }
-
         if (value && value.length > 0) {
           this.handleIncomingChunk(value);
         }
@@ -88,7 +69,7 @@ export class BluetoothSerialTransport {
     } catch (err: unknown) {
       if (this.isReading) {
         const error = err instanceof Error ? err : new Error(String(err));
-        diagnostics.log('serial', 'error', 'Serial read error', error);
+        diagnostics.log('serial', 'error', `Serial read error: ${error.message}`);
         this.notifyError(error);
       }
     } finally {
@@ -96,7 +77,7 @@ export class BluetoothSerialTransport {
         try {
           this.reader.releaseLock();
         } catch {
-          // ignore lock release error
+          // ignore
         }
         this.reader = null;
       }
@@ -106,64 +87,24 @@ export class BluetoothSerialTransport {
   }
 
   private handleIncomingChunk(chunk: Uint8Array) {
-    // Append incoming chunk to rxBuffer
     const nextBuf = new Uint8Array(this.rxBuffer.length + chunk.length);
     nextBuf.set(this.rxBuffer);
     nextBuf.set(chunk, this.rxBuffer.length);
     this.rxBuffer = nextBuf;
 
-    // Decode all complete frames
     const { frames, remainder } = decodeStream(this.rxBuffer);
     this.rxBuffer = new Uint8Array(remainder);
 
     for (const frame of frames) {
-      const dataHex = Array.from(frame.data).map(b => b.toString(16).padStart(2, '0')).join('');
-      let extra = '';
-      if (frame.baseCmd === 0x010C) {
-        // ANC status reply
-        const mode = frame.data.length >= 4 && frame.data[1] === 0x01 && frame.data[2] === 0x01
-          ? frame.data[3]
-          : frame.data[frame.data.length - 1];
-        const modeName = mode === 0x08 ? 'ANC' : mode === 0x02 ? 'Transparency' : mode === 0x01 ? 'Off' : `0x${mode?.toString(16)}`;
-        extra = ` -> Current: ${modeName} (0x${mode?.toString(16).padStart(2, '0')})`;
-      } else if (frame.baseCmd === 0x0404) {
-        // ANC set reply
-        const status = frame.data.length > 0 ? frame.data[0] : -1;
-        extra = status === 0
-          ? ' -> Status: 0x00 (OK: Mode accepted)'
-          : ` -> Status: 0x${status.toString(16).padStart(2, '0')} (REJECTED: Both earbuds must be in your ears)`;
-      } else if (frame.baseCmd === 0x0106 || frame.baseCmd === 0x0204) {
-        // Battery reply / push
-        if (frame.data.length >= 2) {
-          const count = Math.min(frame.data[1], Math.floor((frame.data.length - 2) / 2));
-          const parts: string[] = [];
-          for (let n = 0; n < count; n++) {
-            const idx = frame.data[2 + 2 * n];
-            const raw = frame.data[3 + 2 * n];
-            const name = idx === 1 ? 'Left' : idx === 2 ? 'Right' : idx === 3 ? 'Case' : `id${idx}`;
-            parts.push(`${name}: ${raw & 0x7F}%${raw & 0x80 ? ' [Charging]' : ''}`);
-          }
-          extra = ` -> ${parts.join(', ')}`;
-        }
-      }
-
-      diagnostics.log('protocol', 'info', `[<] ${frame.summary()} [${dataHex}]${extra}`, {
-        raw: Array.from(frame.raw).map(b => b.toString(16).padStart(2, '0')).join('')
-      });
+      diagnostics.log('protocol', 'info', `RX ${frame.name} (${frame.data.length}B)`);
       this.notifyFrame(frame);
     }
   }
 
-  /**
-   * Send binary frame to the device.
-   */
   public async send(data: Uint8Array): Promise<void> {
     if (!this.port || !this.port.writable) {
-      throw new Error("Port is not writable or not connected");
+      throw new Error('Serial port is not connected');
     }
-
-    const hex = Array.from(data).map(b => b.toString(16).padStart(2, '0')).join('');
-    diagnostics.log('protocol', 'info', `[>] ${hex}`);
 
     try {
       this.writer = this.port.writable.getWriter();
@@ -183,30 +124,23 @@ export class BluetoothSerialTransport {
     }
   }
 
-  /**
-   * Close the connection cleanly.
-   */
   public async close(): Promise<void> {
-    diagnostics.log('serial', 'info', 'Closing serial connection');
     this.isReading = false;
-
     if (this.reader) {
       try {
         await this.reader.cancel();
-      } catch (err) {
-        console.warn("Reader cancel error:", err);
+      } catch {
+        // ignore
       }
     }
-
     if (this.port) {
       try {
         await this.port.close();
-      } catch (err) {
-        console.warn("Port close error:", err);
+      } catch {
+        // ignore
       }
       this.port = null;
     }
-
     this.rxBuffer = new Uint8Array(0);
     diagnostics.log('serial', 'info', 'Serial connection closed');
   }
@@ -231,7 +165,7 @@ export class BluetoothSerialTransport {
       try {
         listener(frame);
       } catch (err) {
-        console.error("Error in frame listener:", err);
+        console.error('Error in frame listener:', err);
       }
     }
   }
@@ -241,7 +175,7 @@ export class BluetoothSerialTransport {
       try {
         listener();
       } catch (err) {
-        console.error("Error in disconnect listener:", err);
+        console.error('Error in disconnect listener:', err);
       }
     }
   }
@@ -251,7 +185,7 @@ export class BluetoothSerialTransport {
       try {
         listener(err);
       } catch (e) {
-        console.error("Error in error listener:", e);
+        console.error('Error in error listener:', e);
       }
     }
   }

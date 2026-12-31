@@ -176,3 +176,104 @@ describe('Decode Tests', () => {
     expect(() => p.decode(bad)).toThrow();
   });
 });
+
+describe('T200 Live Hardware Capture Vectors & Safety Blocklist', () => {
+  it('parses firmware version string cleanly', () => {
+    const frame = p.decode(p.fromHex(FIRMWARE_REPLY));
+    expect(p.parseFirmwareVersion(frame.data)).toBe('1.1.0.47');
+  });
+
+  it('parses product id 0x8103', () => {
+    const raw = p.fromHex('00525406204504');
+    expect(p.parseProductId(raw)).toBe('065452');
+  });
+
+  it('parses custom EQ 0x8122 with 50Hz first band', () => {
+    const raw = p.fromHex(
+      '000101fa060407437573746f6d3106320000fa0000e80300a00f00401f00803e00'
+    );
+    const list = p.parseCustomEqs(raw, true);
+    expect(list.length).toBe(1);
+    expect(list[0].id).toBe(4);
+    expect(list[0].name).toBe('Custom1');
+    expect(list[0].selected).toBe(true);
+    expect(list[0].minGain).toBe(-6);
+    expect(list[0].maxGain).toBe(6);
+    expect(list[0].freqs).toEqual([50, 250, 1000, 4000, 8000, 16000]);
+    expect(list[0].gains).toEqual([0, 0, 0, 0, 0, 0]);
+  });
+
+  it('encodes custom EQ write round-trip', () => {
+    const frame = p.customEqSetFrame(
+      2,
+      {
+        id: 4,
+        name: 'Custom1',
+        selected: true,
+        minGain: -6,
+        maxGain: 6,
+        freqs: [50, 250, 1000, 4000, 8000, 16000],
+        gains: [2, -1, 0, 1, 3, -2],
+      },
+      0x20
+    );
+    const decoded = p.decode(frame);
+    expect(decoded.baseCmd).toBe(p.CMD_CUSTOM_EQ_SET);
+    expect(decoded.data[0]).toBe(2);
+    expect(decoded.data[3]).toBe(4);
+  });
+
+  it('parses 3-band Dynamic Audio 0x812C', () => {
+    const raw = p.fromHex('0003fb050201fb05ff02fb050303');
+    expect(p.parseBassBands(raw)).toEqual({ 1: 2, 2: -1, 3: 3 });
+  });
+
+  it('parses multipoint devices 0x8112', () => {
+    const raw = p.fromHex(
+      '00024c496c3a05740a0201076b7562756e74752222cf63408309020006707265666978'
+    );
+    const devs = p.parseMultipointDevices(raw, true);
+    expect(devs.length).toBe(2);
+    expect(devs[0].name).toBe('kubuntu');
+    expect(devs[0].isThisDevice).toBe(true);
+    expect(devs[0].isConnected).toBe(true);
+    expect(devs[0].mac).toBe('74:05:3A:6C:49:4C');
+    expect(devs[1].name).toBe('prefix');
+    expect(devs[1].isThisDevice).toBe(false);
+    expect(devs[1].mac).toBe('83:40:63:CF:22:22');
+  });
+
+  it('parses hardware use time 0x8128', () => {
+    const raw = p.fromHex('0003017a00000002790000000300000000');
+    expect(p.parseUseTime(raw)).toEqual({
+      leftMinutes: 122,
+      rightMinutes: 121,
+      caseMinutes: 0,
+    });
+  });
+
+  it('parses RSSI L/R from 0x8129 diagnostics', () => {
+    const raw = p.fromHex('000a01000801bc02c3090f');
+    expect(p.parseRssi(raw)).toEqual({ left: -68, right: -61 });
+  });
+
+  it('parses linked history push 0x0204 F2', () => {
+    const raw = p.fromHex('f2014c496c3a05740500076b7562756e7475');
+    const hist = p.parseLinkedHistory(raw);
+    expect(hist).toEqual([
+      { mac: '74:05:3A:6C:49:4C', times: 5, name: 'kubuntu' },
+    ]);
+  });
+
+  it('enforces hard safety blocklist in encode()', () => {
+    expect(() => p.encode(0x0300, [])).toThrow();
+    expect(() => p.encode(0x0308, [])).toThrow();
+    expect(() => p.encode(0x0F00, [])).toThrow();
+    expect(() => p.encode(0x040E, [])).toThrow();
+    expect(() => p.encode(0x0403, [0x17, 0x01])).toThrow();
+    expect(() => p.encode(0x040B, [0x01, 1, 2, 3, 4, 5, 6, 0x02])).toThrow();
+    // Allowed multipoint disconnect/connect pass safety check
+    expect(() => p.deviceActionFrame(new Uint8Array([1, 2, 3, 4, 5, 6]), false)).not.toThrow();
+    expect(() => p.deviceActionFrame(new Uint8Array([1, 2, 3, 4, 5, 6]), true)).not.toThrow();
+  });
+});

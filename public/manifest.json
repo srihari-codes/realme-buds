@@ -1,12 +1,12 @@
 {
-  "name": "Buds Controller",
-  "short_name": "Buds",
-  "description": "Direct Bluetooth SPP Controller for T200 Earbuds",
+  "name": "Realme T200",
+  "short_name": "T200",
+  "description": "Lightweight Web Serial studio controller for Realme Buds T200",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#06080d",
-  "theme_color": "#06080d",
+  "background_color": "#08090B",
+  "theme_color": "#08090B",
   "orientation": "portrait-primary",
   "icons": [
     {

@@ -1,9 +1,9 @@
 {
   "name": "buds-controller",
   "private": true,
-  "version": "1.0.0",
+  "version": "2.0.0",
   "type": "module",
-  "description": "Minimalist Web Serial SPP Controller for Wireless Earbuds",
+  "description": "Lightweight Web Serial studio controller for Realme Buds T200",
   "license": "MIT",
   "scripts": {
     "dev": "vite",

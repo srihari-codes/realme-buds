@@ -1,4 +1,4 @@
-import { SPP_UUID } from '../protocol/constants';
+import { VENDOR_UUID, SPP_UUID } from '../protocol/constants';
 import { diagnostics } from './diagnostics';
 
 export interface DiscoveredPortInfo {
@@ -10,26 +10,21 @@ export interface DiscoveredPortInfo {
   usbProductId?: number;
 }
 
+const ALLOWED_SERVICE_IDS = [VENDOR_UUID, SPP_UUID, '1101'];
+
 export class DeviceDiscovery {
-  /**
-   * Check if Web Serial is supported in the current environment.
-   */
   public static isSupported(): boolean {
     return typeof navigator !== 'undefined' && 'serial' in navigator;
   }
 
-  /**
-   * Retrieve all previously authorized ports from navigator.serial.getPorts().
-   */
   public static async getAuthorizedPorts(): Promise<DiscoveredPortInfo[]> {
     if (!this.isSupported()) {
       return [];
     }
-
     try {
       const ports = await navigator.serial.getPorts();
       diagnostics.log('serial', 'info', `Found ${ports.length} previously authorized port(s)`);
-      return ports.map(port => this.formatPortInfo(port));
+      return ports.map((port) => this.formatPortInfo(port));
     } catch (err) {
       diagnostics.log('serial', 'error', 'Failed to retrieve authorized ports', err);
       return [];
@@ -37,78 +32,64 @@ export class DeviceDiscovery {
   }
 
   /**
-   * Request user to select a port.
-   * mode:
-   *  - 'auto': checks existing authorized ports first, tries SPP filter, then unfiltered fallback
-   *  - 'filtered': uses explicit SPP filter
-   *  - 'unfiltered': opens chooser with all paired Bluetooth & serial devices (best for Android)
+   * Request a Bluetooth RFCOMM / serial port from the browser chooser.
+   * Prioritizes the T200 vendor channel UUID (0000079a-...) with SPP fallback (00001101-...).
    */
-  public static async requestPort(mode: 'auto' | 'filtered' | 'unfiltered' = 'auto'): Promise<SerialPort> {
+  public static async requestPort(
+    mode: 'auto' | 'filtered' | 'unfiltered' = 'auto',
+    preferChooser: boolean = false
+  ): Promise<SerialPort> {
     if (!this.isSupported()) {
       throw new Error(
-        "Web Serial API is not supported in this browser. Please use Google Chrome on Desktop or Android."
+        'Web Serial is not supported in this browser. Open this app in Chrome on Android (138+) or desktop.'
       );
     }
 
-    // 1. If 'auto', check if port is already authorized in getPorts()
-    if (mode === 'auto') {
+    if (mode === 'auto' && !preferChooser) {
       try {
         const authorized = await navigator.serial.getPorts();
         if (authorized.length > 0) {
-          diagnostics.log('serial', 'info', `Found ${authorized.length} existing authorized port(s). Using most recent.`);
+          diagnostics.log('serial', 'info', `Using authorized port (${authorized.length} saved)`);
           return authorized[authorized.length - 1];
         }
-      } catch (err) {
-        console.warn("Could not check getPorts:", err);
-      }
-    }
-
-    // 2. If 'unfiltered' (Android mode), request without strict filter
-    if (mode === 'unfiltered') {
-      diagnostics.log('serial', 'info', 'Requesting serial port in Android / Unfiltered mode');
-      try {
-        const port = await navigator.serial.requestPort({
-          allowedBluetoothServiceClassIds: [SPP_UUID, "1101"]
-        } as SerialPortRequestOptions);
-        diagnostics.log('serial', 'success', 'User selected port in unfiltered mode');
-        return port;
       } catch {
-        // Fallback to bare requestPort()
-        const rawPort = await navigator.serial.requestPort();
-        diagnostics.log('serial', 'success', 'User selected port in raw mode');
-        return rawPort;
+        // continue to interactive chooser
       }
     }
 
-    // 3. Otherwise try filtered first, then fallback
-    diagnostics.log('serial', 'info', 'Requesting serial port with SPP filter', { uuid: SPP_UUID });
-
-    try {
-      const port = await navigator.serial.requestPort({
-        allowedBluetoothServiceClassIds: [SPP_UUID, "1101"],
-        filters: [
-          { bluetoothServiceClassId: SPP_UUID }
-        ]
-      } as SerialPortRequestOptions);
-
-      diagnostics.log('serial', 'success', 'User selected port with SPP filter');
-      return port;
-    } catch (firstErr: unknown) {
-      const errMessage = firstErr instanceof Error ? firstErr.message : String(firstErr);
-      diagnostics.log('serial', 'warn', `Filtered request prompt result: ${errMessage}. Trying unfiltered mode...`);
-
-      // Try unfiltered mode before throwing
+    if (mode === 'unfiltered') {
+      diagnostics.log('serial', 'info', 'Opening serial chooser with vendor + SPP UUIDs');
       try {
-        const fallbackPort = await navigator.serial.requestPort({
-          allowedBluetoothServiceClassIds: [SPP_UUID, "1101"]
+        return await navigator.serial.requestPort({
+          allowedBluetoothServiceClassIds: ALLOWED_SERVICE_IDS,
         } as SerialPortRequestOptions);
-        diagnostics.log('serial', 'success', 'User selected port via fallback chooser');
-        return fallbackPort;
-      } catch (fallbackErr) {
+      } catch {
+        return await navigator.serial.requestPort();
+      }
+    }
+
+    diagnostics.log('serial', 'info', 'Opening serial chooser (vendor Ch 6 primary, SPP Ch 1 fallback)');
+    try {
+      return await navigator.serial.requestPort({
+        allowedBluetoothServiceClassIds: ALLOWED_SERVICE_IDS,
+        filters: [
+          { bluetoothServiceClassId: VENDOR_UUID },
+          { bluetoothServiceClassId: SPP_UUID },
+        ],
+      } as SerialPortRequestOptions);
+    } catch (firstErr: unknown) {
+      const msg = firstErr instanceof Error ? firstErr.message : String(firstErr);
+      if (msg.toLowerCase().includes('no port selected') || msg.toLowerCase().includes('cancelled')) {
+        throw firstErr;
+      }
+      diagnostics.log('serial', 'warn', `Filtered chooser fallback: ${msg}`);
+      try {
+        return await navigator.serial.requestPort({
+          allowedBluetoothServiceClassIds: ALLOWED_SERVICE_IDS,
+        } as SerialPortRequestOptions);
+      } catch {
         try {
-          const rawPort = await navigator.serial.requestPort();
-          diagnostics.log('serial', 'success', 'User selected port via raw chooser');
-          return rawPort;
+          return await navigator.serial.requestPort();
         } catch {
           throw firstErr;
         }
@@ -117,15 +98,21 @@ export class DeviceDiscovery {
   }
 
   public static formatPortInfo(port: SerialPort): DiscoveredPortInfo {
-    const info = port.getInfo ? port.getInfo() : {} as SerialPortInfo;
+    const info = port.getInfo ? port.getInfo() : ({} as SerialPortInfo);
     const isBluetooth = Boolean(info.bluetoothServiceClassId);
     let name = 'Serial Device';
 
     if (info.bluetoothServiceClassId) {
-      const idStr = String(info.bluetoothServiceClassId);
-      name = `Bluetooth SPP (${idStr.substring(0, 8)}...)`;
+      const idStr = String(info.bluetoothServiceClassId).toLowerCase();
+      if (idStr.includes('079a')) {
+        name = 'Realme T200 Vendor Channel';
+      } else if (idStr.includes('1101')) {
+        name = 'Bluetooth SPP Channel';
+      } else {
+        name = `Bluetooth Serial (${idStr.substring(0, 8)})`;
+      }
     } else if (info.usbVendorId) {
-      name = `USB Device (0x${info.usbVendorId.toString(16)})`;
+      name = `USB Serial (0x${info.usbVendorId.toString(16)})`;
     }
 
     return {
@@ -134,7 +121,7 @@ export class DeviceDiscovery {
       isBluetooth,
       serviceClassId: info.bluetoothServiceClassId,
       usbVendorId: info.usbVendorId,
-      usbProductId: info.usbProductId
+      usbProductId: info.usbProductId,
     };
   }
 }
