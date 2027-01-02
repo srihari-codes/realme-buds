@@ -1,0 +1,2 @@
+-keep class com.hari.t200buds.** { *; }
+-dontwarn kotlin.**
