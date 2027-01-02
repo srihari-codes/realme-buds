@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 260" width="1120" height="260" role="img" aria-label="Realme T200 Web Serial Architecture">
+  <defs>
+    <marker id="rbArrB" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#60A5FA"/>
+    </marker>
+    <marker id="rbArrG" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#34D399"/>
+    </marker>
+  </defs>
+
+  <rect width="1120" height="260" rx="16" fill="#08090B" stroke="#22262E" stroke-width="1.4"/>
+  <text x="28" y="34" font-family="ui-sans-serif, -apple-system, Segoe UI, sans-serif" font-size="13.5" font-weight="700" fill="#F2F4F8" letter-spacing="0.4">ARCHITECTURE</text>
+  <text x="150" y="34" font-family="ui-monospace, monospace" font-size="11.5" fill="#636B78">· Browser-direct Bluetooth Classic RFCOMM with sequence-matched queue &amp; safety blocklist</text>
+
+  <!-- Box 1: Studio PWA -->
+  <g transform="translate(28, 66)">
+    <rect width="212" height="150" rx="12" fill="#111317" stroke="#60A5FA" stroke-width="1.4"/>
+    <rect width="212" height="32" rx="12" fill="#171A20"/>
+    <rect y="20" width="212" height="12" fill="#171A20"/>
+    <text x="106" y="21" text-anchor="middle" font-family="ui-sans-serif, sans-serif" font-size="12" font-weight="700" fill="#60A5FA">Studio PWA (React + TS)</text>
+    <g font-family="ui-monospace, monospace" font-size="10.5" fill="#F2F4F8" text-anchor="middle">
+      <text x="106" y="58">Home · Sound Studio</text>
+      <text x="106" y="79">Controls · Devices</text>
+      <text x="106" y="103" fill="#9BA2AF">useBuds() hook</text>
+      <text x="106" y="124" fill="#636B78">localStorage usage stats</text>
+    </g>
+  </g>
+
+  <line x1="242" y1="141" x2="292" y2="141" stroke="#60A5FA" stroke-width="2" marker-end="url(#rbArrB)" marker-start="url(#rbArrG)"/>
+
+  <!-- Box 2: Protocol Engine -->
+  <g transform="translate(296, 66)">
+    <rect width="242" height="150" rx="12" fill="#111317" stroke="#22C55E" stroke-width="1.4"/>
+    <rect width="242" height="32" rx="12" fill="#171A20"/>
+    <rect y="20" width="242" height="12" fill="#171A20"/>
+    <text x="121" y="21" text-anchor="middle" font-family="ui-sans-serif, sans-serif" font-size="12" font-weight="700" fill="#22C55E">OPOv1 Protocol Engine</text>
+    <g font-family="ui-monospace, monospace" font-size="10.2" fill="#F2F4F8">
+      <text x="16" y="56">• encoder.ts + assertSafe()</text>
+      <text x="16" y="76">• parser.ts (LEB128 framing)</text>
+      <text x="16" y="96">• Seq-aware queue (3200 ms)</text>
+      <text x="16" y="116">• 0x0108 readback verify</text>
+      <text x="16" y="135" fill="#EAB308">• Blocks OTA / debug / unpair</text>
+    </g>
+  </g>
+
+  <line x1="540" y1="141" x2="590" y2="141" stroke="#60A5FA" stroke-width="2" marker-end="url(#rbArrB)" marker-start="url(#rbArrG)"/>
+  <text x="565" y="129" text-anchor="middle" font-family="ui-monospace, monospace" font-size="9" fill="#9BA2AF">Serial</text>
+
+  <!-- Box 3: RFCOMM Transport -->
+  <g transform="translate(594, 66)">
+    <rect width="244" height="150" rx="12" fill="#111317" stroke="#34D399" stroke-width="1.4"/>
+    <rect width="244" height="32" rx="12" fill="#171A20"/>
+    <rect y="20" width="244" height="12" fill="#171A20"/>
+    <text x="122" y="21" text-anchor="middle" font-family="ui-sans-serif, sans-serif" font-size="12" font-weight="700" fill="#34D399">Web Serial RFCOMM</text>
+    <g font-family="ui-monospace, monospace" font-size="9.6" fill="#F2F4F8" text-anchor="middle">
+      <text x="122" y="58" fill="#34D399" font-weight="600">Primary · Vendor Ch 6</text>
+      <text x="122" y="76" fill="#9BA2AF">0000079a-d102-11e1-9b23-...</text>
+      <line x1="20" y1="90" x2="224" y2="90" stroke="#22262E"/>
+      <text x="122" y="109" fill="#E8EDF5" font-weight="600">Fallback · SPP Ch 1</text>
+      <text x="122" y="127" fill="#9BA2AF">00001101-0000-1000-8000-...</text>
+    </g>
+  </g>
+
+  <line x1="840" y1="141" x2="890" y2="141" stroke="#34D399" stroke-width="2" marker-end="url(#rbArrG)" marker-start="url(#rbArrB)"/>
+  <text x="865" y="129" text-anchor="middle" font-family="ui-monospace, monospace" font-size="9" fill="#34D399">BT</text>
+
+  <!-- Box 4: Earbuds -->
+  <g transform="translate(894, 66)">
+    <rect width="198" height="150" rx="12" fill="#111317" stroke="#323845" stroke-width="1.6"/>
+    <rect width="198" height="32" rx="12" fill="#171A20"/>
+    <rect y="20" width="198" height="12" fill="#171A20"/>
+    <text x="99" y="21" text-anchor="middle" font-family="ui-sans-serif, sans-serif" font-size="12" font-weight="700" fill="#F2F4F8">realme Buds T200</text>
+    <g font-family="ui-monospace, monospace" font-size="10.2" fill="#9BA2AF" text-anchor="middle">
+      <text x="99" y="60" fill="#F2F4F8">fw 1.1.0.47 verified</text>
+      <text x="99" y="83">Battery · RSSI · ANC</text>
+      <text x="99" y="103">EQ · LDAC · Gestures</text>
+      <text x="99" y="123">Dual Connect · Find</text>
+    </g>
+  </g>
+
+  <text x="28" y="240" font-family="ui-sans-serif, sans-serif" font-size="11" fill="#636B78">Note: Zero backend servers, zero accounts, zero telemetry — runs 100% locally in your Chromium browser.</text>
+</svg>

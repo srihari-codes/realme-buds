@@ -1,0 +1,140 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 350" width="1200" height="350" role="img" aria-label="Realme T200 — Matte Obsidian Web Serial PWA Studio Controller">
+  <defs>
+    <linearGradient id="rbBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#08090B"/>
+      <stop offset="58%" stop-color="#0D1016"/>
+      <stop offset="100%" stop-color="#11151E"/>
+    </linearGradient>
+    <radialGradient id="rbGlowBlue" cx="76%" cy="28%" r="40%">
+      <stop offset="0%" stop-color="#60A5FA" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#60A5FA" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="rbGlowGreen" cx="20%" cy="85%" r="38%">
+      <stop offset="0%" stop-color="#34D399" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#34D399" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="rbTitle" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#F2F4F8"/>
+      <stop offset="55%" stop-color="#60A5FA"/>
+      <stop offset="100%" stop-color="#34D399"/>
+    </linearGradient>
+    <linearGradient id="eqFill" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#60A5FA" stop-opacity="0.30"/>
+      <stop offset="100%" stop-color="#60A5FA" stop-opacity="0.0"/>
+    </linearGradient>
+    <pattern id="rbGrid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#F2F4F8" stroke-opacity="0.03" stroke-width="1"/>
+    </pattern>
+    <filter id="rbShadow" x="-15%" y="-15%" width="130%" height="135%">
+      <feDropShadow dx="0" dy="12" stdDeviation="18" flood-color="#000000" flood-opacity="0.65"/>
+    </filter>
+  </defs>
+
+  <!-- Canvas -->
+  <rect width="1200" height="350" rx="20" fill="url(#rbBg)"/>
+  <rect width="1200" height="350" rx="20" fill="url(#rbGrid)"/>
+  <rect width="1200" height="350" rx="20" fill="url(#rbGlowBlue)"/>
+  <rect width="1200" height="350" rx="20" fill="url(#rbGlowGreen)"/>
+  <rect x="0.75" y="0.75" width="1198.5" height="348.5" rx="19.5" fill="none" stroke="#22262E" stroke-width="1.5"/>
+
+  <!-- Left Hero Content -->
+  <g transform="translate(64, 62)">
+    <!-- Pill -->
+    <rect x="0" y="0" width="276" height="28" rx="14" fill="#171A20" stroke="#323845" stroke-width="1"/>
+    <circle cx="15" cy="14" r="4.5" fill="#34D399"/>
+    <text x="28" y="18.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" fill="#9BA2AF" letter-spacing="0.4">WEB SERIAL • RFCOMM / SPP</text>
+
+    <!-- Title -->
+    <text x="0" y="98" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="66" font-weight="800" fill="url(#rbTitle)" letter-spacing="-1.5">Realme T200</text>
+
+    <!-- Tagline -->
+    <text x="0" y="140" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="21" font-weight="500" fill="#F2F4F8">
+      Zero-install studio controller for realme Buds T200.
+    </text>
+    <text x="0" y="168" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="15.5" fill="#9BA2AF">
+      Matte obsidian PWA · ANC, 6-band EQ, gestures, multipoint &amp; live telemetry.
+    </text>
+
+    <!-- Badges -->
+    <g transform="translate(0, 198)" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="600">
+      <rect x="0" y="0" width="112" height="28" rx="6" fill="#111317" stroke="#60A5FA" stroke-opacity="0.6"/>
+      <text x="56" y="18.5" text-anchor="middle" fill="#60A5FA">React + PWA</text>
+
+      <rect x="124" y="0" width="84" height="28" rx="6" fill="#111317" stroke="#34D399" stroke-opacity="0.6"/>
+      <text x="166" y="18.5" text-anchor="middle" fill="#34D399">OPOv1</text>
+
+      <rect x="220" y="0" width="108" height="28" rx="6" fill="#111317" stroke="#323845"/>
+      <text x="274" y="18.5" text-anchor="middle" fill="#E8EDF5">fw 1.1.0.47</text>
+
+      <rect x="340" y="0" width="126" height="28" rx="6" fill="#111317" stroke="#22C55E" stroke-opacity="0.55"/>
+      <text x="403" y="18.5" text-anchor="middle" fill="#22C55E">Safety Guard</text>
+
+      <rect x="478" y="0" width="68" height="28" rx="6" fill="#111317" stroke="#EAB308" stroke-opacity="0.55"/>
+      <text x="512" y="18.5" text-anchor="middle" fill="#EAB308">MIT</text>
+    </g>
+  </g>
+
+  <!-- Right Matte Obsidian Phone Studio Mockup -->
+  <g transform="translate(804, 24)" filter="url(#rbShadow)">
+    <!-- Phone bezel -->
+    <rect x="0" y="0" width="320" height="302" rx="28" fill="#08090B" stroke="#323845" stroke-width="1.8"/>
+    <!-- Top header -->
+    <text x="22" y="34" font-family="ui-sans-serif, sans-serif" font-size="14" font-weight="700" fill="#F2F4F8">Realme T200</text>
+    <circle cx="268" cy="29" r="9" fill="#171A20" stroke="#22262E"/>
+    <circle cx="292" cy="29" r="9" fill="#171A20" stroke="#60A5FA" stroke-width="1.2"/>
+    <circle cx="292" cy="29" r="2.8" fill="#60A5FA"/>
+
+    <!-- Battery Telemetry Card (3 charge arcs) -->
+    <rect x="18" y="48" width="284" height="78" rx="14" fill="#111317" stroke="#22262E"/>
+    <!-- L -->
+    <g transform="translate(68, 86)">
+      <circle r="22" fill="none" stroke="#20242C" stroke-width="4.5"/>
+      <circle r="22" fill="none" stroke="#34D399" stroke-width="4.5" stroke-dasharray="116 138" stroke-linecap="round" transform="rotate(-90)"/>
+      <text y="4" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11.5" font-weight="700" fill="#F2F4F8">85%</text>
+      <text y="34" text-anchor="middle" font-family="ui-monospace, monospace" font-size="9" fill="#636B78">L · -54dBm</text>
+    </g>
+    <!-- Case -->
+    <g transform="translate(160, 86)">
+      <circle r="22" fill="none" stroke="#20242C" stroke-width="4.5"/>
+      <circle r="22" fill="none" stroke="#60A5FA" stroke-width="4.5" stroke-dasharray="88 138" stroke-linecap="round" transform="rotate(-90)"/>
+      <text y="4" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11.5" font-weight="700" fill="#F2F4F8">64%</text>
+      <text y="34" text-anchor="middle" font-family="ui-monospace, monospace" font-size="9" fill="#636B78">CASE</text>
+    </g>
+    <!-- R -->
+    <g transform="translate(252, 86)">
+      <circle r="22" fill="none" stroke="#20242C" stroke-width="4.5"/>
+      <circle r="22" fill="none" stroke="#34D399" stroke-width="4.5" stroke-dasharray="122 138" stroke-linecap="round" transform="rotate(-90)"/>
+      <text y="4" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11.5" font-weight="700" fill="#F2F4F8">89%</text>
+      <text y="34" text-anchor="middle" font-family="ui-monospace, monospace" font-size="9" fill="#636B78">R · -52dBm</text>
+    </g>
+
+    <!-- Noise Control Segmented Bar -->
+    <rect x="18" y="136" width="284" height="36" rx="10" fill="#111317" stroke="#22262E"/>
+    <rect x="22" y="140" width="90" height="28" rx="7" fill="#60A5FA" fill-opacity="0.18" stroke="#60A5FA" stroke-opacity="0.65"/>
+    <text x="67" y="158" text-anchor="middle" font-family="ui-sans-serif, sans-serif" font-size="11" font-weight="700" fill="#60A5FA">ANC · Deep</text>
+    <text x="160" y="158" text-anchor="middle" font-family="ui-sans-serif, sans-serif" font-size="11" fill="#9BA2AF">Off</text>
+    <text x="252" y="158" text-anchor="middle" font-family="ui-sans-serif, sans-serif" font-size="11" fill="#34D399">Transparency</text>
+
+    <!-- 6-band Cubic Bezier EQ Card -->
+    <rect x="18" y="182" width="284" height="72" rx="14" fill="#111317" stroke="#22262E"/>
+    <text x="30" y="199" font-family="ui-monospace, monospace" font-size="9" fill="#636B78">CUSTOM EQ · 6-BAND</text>
+    <text x="290" y="199" text-anchor="end" font-family="ui-monospace, monospace" font-size="9" fill="#60A5FA">±10 dB</text>
+    <line x1="30" y1="227" x2="290" y2="227" stroke="#22262E" stroke-dasharray="3 3"/>
+    <path d="M 34 214 C 66 206, 78 232, 108 230 C 134 228, 146 218, 168 214 C 192 210, 206 208, 228 216 C 250 224, 266 204, 286 210 L 286 244 L 34 244 Z" fill="url(#eqFill)"/>
+    <path d="M 34 214 C 66 206, 78 232, 108 230 C 134 228, 146 218, 168 214 C 192 210, 206 208, 228 216 C 250 224, 266 204, 286 210" fill="none" stroke="#60A5FA" stroke-width="2.2" stroke-linecap="round"/>
+    <circle cx="34" cy="214" r="3" fill="#F2F4F8" stroke="#60A5FA" stroke-width="1.5"/>
+    <circle cx="108" cy="230" r="3" fill="#F2F4F8" stroke="#60A5FA" stroke-width="1.5"/>
+    <circle cx="168" cy="214" r="3" fill="#F2F4F8" stroke="#60A5FA" stroke-width="1.5"/>
+    <circle cx="228" cy="216" r="3" fill="#F2F4F8" stroke="#60A5FA" stroke-width="1.5"/>
+    <circle cx="286" cy="210" r="3" fill="#F2F4F8" stroke="#60A5FA" stroke-width="1.5"/>
+
+    <!-- Bottom dock -->
+    <rect x="18" y="264" width="284" height="26" rx="10" fill="#111317" stroke="#22262E"/>
+    <g font-family="ui-sans-serif, sans-serif" font-size="9.5" text-anchor="middle">
+      <text x="58" y="280.5" font-weight="700" fill="#60A5FA">Home</text>
+      <text x="126" y="280.5" fill="#9BA2AF">Sound</text>
+      <text x="196" y="280.5" fill="#9BA2AF">Controls</text>
+      <text x="264" y="280.5" fill="#9BA2AF">Devices</text>
+    </g>
+  </g>
+</svg>
